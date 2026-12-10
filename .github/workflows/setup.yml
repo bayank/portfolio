@@ -1,0 +1,202 @@
+name: One-time infra setup
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOMAIN: bayankhalighi.com
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: 1. Bucket website config + public read policy
+        run: |
+          set -euo pipefail
+          REGION=$(aws s3api get-bucket-location --bucket "$DOMAIN" --output text | sed 's/^$/us-east-1/')
+          echo "Bucket region: $REGION"
+          aws s3api put-bucket-website --bucket "$DOMAIN" \
+            --website-configuration '{"IndexDocument":{"Suffix":"index.html"},"ErrorDocument":{"Key":"404.html"}}'
+          cat > policy.json <<EOF
+          {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Sid": "PublicReadGetObjects",
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::${DOMAIN}/*"
+            }]
+          }
+          EOF
+          aws s3api put-bucket-policy --bucket "$DOMAIN" --policy file://policy.json
+          echo "ORIGIN=${DOMAIN}.s3-website-${REGION}.amazonaws.com" >> "$GITHUB_ENV"
+
+      - name: 2. ACM certificate (request if missing)
+        run: |
+          set -euo pipefail
+          CERT_ARN=$(aws acm list-certificates --output text \
+            --query "CertificateSummaryList[?DomainName=='${DOMAIN}'].CertificateArn | [0]")
+          if [ -z "$CERT_ARN" ] || [ "$CERT_ARN" = "None" ]; then
+            CERT_ARN=$(aws acm request-certificate --domain-name "$DOMAIN" \
+              --subject-alternative-names "www.${DOMAIN}" \
+              --validation-method DNS --key-algorithm RSA_2048 \
+              --query 'CertificateArn' --output text)
+            echo "Requested new certificate: $CERT_ARN"
+          else
+            echo "Reusing existing certificate: $CERT_ARN"
+          fi
+          echo "CERT_ARN=$CERT_ARN" >> "$GITHUB_ENV"
+
+      - name: 3. DNS validation records into Route 53
+        run: |
+          set -euo pipefail
+          ZONE_ID=$(aws route53 list-hosted-zones --output text \
+            --query "HostedZones[?Name=='${DOMAIN}.'].Id | [0]" | sed 's|.*/hostedzone/||')
+          test -n "$ZONE_ID" && echo "Zone: $ZONE_ID"
+          aws acm describe-certificate --certificate-arn "$CERT_ARN" \
+            --query 'Certificate.DomainValidationOptions[].{name:ResourceRecord.Name,value:ResourceRecord.Value}' \
+            --output json > validations.json
+          cat > batch.json <<EOF
+          {
+            "Changes": $(python3 - <<'PY'
+          import json
+          vals = json.load(open('validations.json'))
+          changes = []
+          seen = set()
+          for v in vals:
+            if v['name'] not in seen:
+              seen.add(v['name'])
+              changes.append({
+                "Action": "UPSERT",
+                "ResourceRecordSet": {
+                  "Name": v['name'],
+                  "Type": "CNAME",
+                  "TTL": 300,
+                  "ResourceRecords": [{"Value": v['value']}]
+                }
+              })
+          print(json.dumps(changes))
+          PY
+          )
+          }
+          EOF
+          aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" \
+            --change-batch file://batch.json >/dev/null
+          echo "Validation records upserted."
+          echo "ZONE_ID=$ZONE_ID" >> "$GITHUB_ENV"
+
+      - name: 4. Wait for certificate issuance (up to 10 min)
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            STATUS=$(aws acm describe-certificate --certificate-arn "$CERT_ARN" \
+              --query 'Certificate.Status' --output text)
+            echo "attempt $i: $STATUS"
+            [ "$STATUS" = "ISSUED" ] && exit 0
+            sleep 15
+          done
+          echo "Certificate not issued yet — re-run this workflow in a few minutes."
+          exit 1
+
+      - name: 5. CloudFront distribution (create if missing)
+        run: |
+          set -euo pipefail
+          DIST_ID=$(aws cloudfront list-distributions --output text \
+            --query "DistributionList.Items[?contains(Aliases.Items || \`[]\`, '${DOMAIN}')].Id | [0]")
+          if [ -n "$DIST_ID" ] && [ "$DIST_ID" != "None" ]; then
+            echo "Distribution exists: $DIST_ID — skipping creation."
+            echo "DIST_ID=$DIST_ID" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          cat > dist-config.json <<EOF
+          {
+            "CallerReference": "portfolio-${{ github.run_id }}",
+            "Comment": "bayankhalighi.com static site",
+            "DefaultRootObject": "index.html",
+            "Aliases": {"Quantity": 2, "Items": ["${DOMAIN}", "www.${DOMAIN}"]},
+            "Origins": {"Quantity": 1, "Items": [{
+              "Id": "s3-website",
+              "DomainName": "${ORIGIN}",
+              "CustomOriginConfig": {
+                "HTTPPort": 80, "OriginProtocolPolicy": "http-only",
+                "OriginSslProtocols": {"Quantity": 0, "Items": []}
+              }
+            }]},
+            "OriginGroups": {"Quantity": 0},
+            "DefaultCacheBehavior": {
+              "TargetOriginId": "s3-website",
+              "ViewerProtocolPolicy": "redirect-to-https",
+              "AllowedMethods": {"Quantity": 2, "Items": ["GET", "HEAD"]},
+              "CachedMethods": {"Quantity": 2, "Items": ["GET", "HEAD"]},
+              "Compress": true,
+              "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+              "SmoothStreaming": false
+            },
+            "CacheBehaviors": {"Quantity": 0},
+            "CustomErrorResponses": {"Quantity": 0},
+            "PriceClass": "PriceClass_100",
+            "Enabled": true,
+            "ViewerCertificate": {
+              "CloudFrontDefaultCertificate": false,
+              "ACMCertificateArn": "${CERT_ARN}",
+              "SSLSupportMethod": "sni-only",
+              "MinimumProtocolVersion": "TLSv1.2_2021"
+            },
+            "Restrictions": {"GeoRestriction": {"RestrictionType": "none"}},
+            "HttpVersion": "http2",
+            "IsIPV6Enabled": true
+          }
+          EOF
+          DIST_ID=$(aws cloudfront create-distribution \
+            --distribution-config file://dist-config.json \
+            --query 'Distribution.Id' --output text)
+          echo "Created distribution: $DIST_ID"
+          echo "DIST_ID=$DIST_ID" >> "$GITHUB_ENV"
+
+      - name: 6. Point apex + www at the distribution
+        run: |
+          set -euo pipefail
+          DIST_DOMAIN=$(aws cloudfront get-distribution --id "$DIST_ID" \
+            --query 'Distribution.DomainName' --output text)
+          echo "Distribution domain: $DIST_DOMAIN"
+          cat > alias-batch.json <<EOF
+          {
+            "Changes": [
+              {
+                "Action": "UPSERT",
+                "ResourceRecordSet": {
+                  "Name": "${DOMAIN}",
+                  "Type": "A",
+                  "AliasTarget": {"HostedZoneId": "Z2FDTNDATAQYW2", "DNSName": "${DIST_DOMAIN}", "EvaluateTargetHealth": false}
+                }
+              },
+              {
+                "Action": "UPSERT",
+                "ResourceRecordSet": {
+                  "Name": "www.${DOMAIN}",
+                  "Type": "A",
+                  "AliasTarget": {"HostedZoneId": "Z2FDTNDATAQYW2", "DNSName": "${DIST_DOMAIN}", "EvaluateTargetHealth": false}
+                }
+              }
+            ]
+          }
+          EOF
+          aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" \
+            --change-batch file://alias-batch.json >/dev/null
+          echo "Route 53 apex/www now alias to CloudFront."
+
+      - name: 7. Done — deployment state
+        run: |
+          echo "Infra setup complete."
+          echo "Next: the Deploy workflow publishes index.html; then https://bayankhalighi.com goes live."
+          echo "Distribution may take a few minutes to deploy globally; re-run this workflow safely if a step needs retry."
