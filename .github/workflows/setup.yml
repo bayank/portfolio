@@ -19,6 +19,16 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
+      - name: 0. Audit existing bucket state (read-only)
+        run: |
+          set -euo pipefail
+          echo "=== Objects currently in the bucket ==="
+          aws s3 ls "s3://${DOMAIN}/" --recursive || true
+          echo "=== Current website config ==="
+          aws s3api get-bucket-website --bucket "$DOMAIN" || echo "(no website config)"
+          echo "=== Current bucket policy ==="
+          aws s3api get-bucket-policy --bucket "$DOMAIN" --query Policy --output text || echo "(no bucket policy)"
+
       - name: 1. Bucket website config + public read policy
         run: |
           set -euo pipefail
