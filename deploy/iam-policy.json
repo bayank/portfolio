@@ -2,14 +2,18 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "PortfolioDeployAccess",
+      "Sid": "PortfolioBucketAccess",
       "Effect": "Allow",
       "Action": [
         "s3:PutObject",
         "s3:GetObject",
         "s3:DeleteObject",
         "s3:ListBucket",
-        "s3:GetBucketLocation"
+        "s3:GetBucketLocation",
+        "s3:GetBucketWebsite",
+        "s3:PutBucketWebsite",
+        "s3:GetBucketPolicy",
+        "s3:PutBucketPolicy"
       ],
       "Resource": [
         "arn:aws:s3:::bayankhalighi.com",
@@ -17,11 +21,45 @@
       ]
     },
     {
-      "Sid": "CloudFrontInvalidation",
+      "Sid": "ListBucketsToFindPortfolio",
+      "Effect": "Allow",
+      "Action": ["s3:ListAllMyBuckets"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudFrontDistribution",
       "Effect": "Allow",
       "Action": [
         "cloudfront:ListDistributions",
-        "cloudfront:CreateInvalidation"
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:CreateDistribution",
+        "cloudfront:UpdateDistribution",
+        "cloudfront:CreateInvalidation",
+        "cloudfront:TagResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ACMCertificateForDomain",
+      "Effect": "Allow",
+      "Action": [
+        "acm:ListCertificates",
+        "acm:RequestCertificate",
+        "acm:DescribeCertificate",
+        "acm:AddTagsToCertificate",
+        "acm:DeleteCertificate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Route53RecordsForDomain",
+      "Effect": "Allow",
+      "Action": [
+        "route53:ListHostedZones",
+        "route53:GetHostedZone",
+        "route53:ChangeResourceRecordSets",
+        "route53:ListResourceRecordSets"
       ],
       "Resource": "*"
     }
