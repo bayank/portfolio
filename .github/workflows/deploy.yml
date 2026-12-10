@@ -47,7 +47,9 @@ jobs:
       - name: Verify bucket serves the new content
         run: |
           set -euo pipefail
+          REGION=$(aws s3api get-bucket-location --bucket bayankhalighi.com --output text)
+          if [ -z "$REGION" ] || [ "$REGION" = "None" ]; then REGION=us-east-1; fi
           sleep 3
-          BODY=$(curl -s -f http://bayankhalighi.com.s3-website-$(aws s3api get-bucket-location --bucket bayankhalighi.com --output text | sed 's/^$/us-east-1/').amazonaws.com/ | grep -o 'first-class lab users' | head -1)
+          BODY=$(curl -s -f "http://bayankhalighi.com.s3-website-${REGION}.amazonaws.com/" | grep -o 'first-class lab users' | head -1)
           echo "Bucket content check: ${BODY:-MISSING}"
           test -n "$BODY"
