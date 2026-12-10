@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bayan khalighi — manifest</title>
+<meta name="description" content="Bayan Khalighi: SRE/SDET connecting AI agents to real hardware. A decade of connected-device reliability — automotive, fitness, public safety.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231f2228'/><text x='6' y='22' font-family='monospace' font-size='13' fill='%23ffffff'>BK</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1f2228;
+    --fg: #ffffff;
+    --dim: rgba(255,255,255,0.7);
+    --mut: rgba(255,255,255,0.5);
+    --faint: rgba(255,255,255,0.3);
+    --line: rgba(255,255,255,0.1);
+    --line2: rgba(255,255,255,0.2);
+    --surf: rgba(255,255,255,0.03);
+    --hover: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-size: 14px; line-height: 1.65;
+  }
+  a { color: var(--fg); text-decoration: none; }
+  a:hover { color: var(--mut); }
+  .max { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+  /* top bar */
+  .bar { border-bottom: 1px solid var(--line); padding: 18px 0; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  .bar-inner { display: flex; justify-content: space-between; align-items: center; }
+  .bar .id { font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; }
+  .bar .links { display: flex; gap: 22px; font-size: 13px; }
+  @media (max-width: 640px) {
+    .bar .links span.opt { display: none; }
+    .bar-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .bar .links { gap: 16px; font-size: 12px; flex-wrap: wrap; }
+  }
+
+  /* hero: manifest header */
+  .manifest { padding: 96px 0 72px; }
+  .rev { color: var(--mut); font-size: 12px; letter-spacing: 1px; margin-bottom: 28px; text-transform: uppercase; }
+  h1 {
+    font-size: clamp(40px, 9vw, 96px);
+    font-weight: 300; line-height: 1.08; letter-spacing: -1px;
+    margin-bottom: 40px; text-wrap: balance;
+  }
+  h1 em { font-style: normal; color: var(--mut); }
+  .abstract { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; margin-bottom: 64px; }
+  .abstract .lbl { color: var(--mut); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 12px; }
+  .abstract p { color: var(--dim); max-width: 700px; margin-bottom: 12px; }
+  .abstract p:last-child { margin-bottom: 0; }
+  .abstract b { color: var(--fg); font-weight: 500; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; row-gap: 8px; column-gap: 24px; font-size: 13px; }
+  .kv .k { color: var(--mut); text-transform: uppercase; letter-spacing: 1px; font-size: 12px; padding-top: 2px; }
+  .kv .v { color: var(--dim); }
+  .kv .v b { color: var(--fg); font-weight: 500; }
+
+  /* status bar */
+  .status { display: flex; gap: 0; border: 1px solid var(--line); margin-bottom: 96px; }
+  .status div { flex: 1; padding: 18px 20px; border-right: 1px solid var(--line); }
+  .status div:last-child { border-right: none; }
+  .status .n { font-size: 22px; font-weight: 300; letter-spacing: -0.5px; }
+  .status .d { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-top: 6px; }
+  @media (max-width: 700px) { .status { flex-direction: column; } .status div { border-right: none; border-bottom: 1px solid var(--line); } .status div:last-child { border-bottom: none; } }
+
+  /* numbered sections */
+  .sec { border-top: 1px solid var(--line); padding: 56px 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 28px; }
+  .sec-no { color: var(--mut); font-size: 13px; }
+  .sec-title { font-size: 24px; font-weight: 300; letter-spacing: -0.4px; }
+  .sec p.flow { color: var(--dim); max-width: 700px; margin-bottom: 16px; }
+  .sec p.flow b { color: var(--fg); font-weight: 500; }
+
+  .entry { border-top: 1px dashed var(--line); padding: 24px 0; }
+  .entry:first-of-type { border-top: 1px solid var(--line2); }
+  .entry-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+  .entry-head h3 { font-size: 16px; font-weight: 500; }
+  .entry-head h3 span { color: var(--mut); font-weight: 400; }
+  .entry-when { color: var(--faint); font-size: 12px; letter-spacing: 0.8px; }
+  .entry .role { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+  .entry ul { list-style: none; }
+  .entry li { color: var(--dim); font-size: 13.5px; padding-left: 20px; position: relative; margin-bottom: 8px; }
+  .entry li::before { content: "+"; position: absolute; left: 0; color: var(--faint); }
+  .entry li b { color: var(--fg); font-weight: 500; }
+
+  /* chain diagram: the agent flow as a code block */
+  .code {
+    background: var(--surf); border: 1px solid var(--line);
+    padding: 22px 24px; margin: 24px 0; overflow-x: auto;
+    font-size: 12.5px; line-height: 1.8;
+  }
+  .code .c { color: var(--faint); }
+  .code .k { color: var(--fg); }
+  .code .v { color: var(--dim); }
+  .code .ok { color: var(--fg); }
+
+  /* projects as a table */
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { text-align: left; color: var(--mut); font-weight: 400; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; border-bottom: 1px solid var(--line2); padding: 8px 12px 10px; }
+  td { border-bottom: 1px solid var(--line); padding: 12px; vertical-align: top; }
+  td a:hover { color: var(--mut); }
+  td .d { color: var(--dim); font-size: 13px; }
+  td .m { color: var(--faint); font-size: 12px; }
+
+  /* stack two-col definition list */
+  .defs { display: grid; grid-template-columns: 160px 1fr; row-gap: 14px; column-gap: 32px; font-size: 13.5px; }
+  @media (max-width: 640px) { .defs { grid-template-columns: 1fr; } }
+  .defs dt { color: var(--mut); text-transform: uppercase; letter-spacing: 1.2px; font-size: 11px; padding-top: 3px; }
+  .defs dd { color: var(--dim); }
+  .defs dd b { color: var(--fg); font-weight: 500; }
+
+  /* footer contact */
+  .end { border-top: 1px solid var(--line); padding: 64px 0 96px; }
+  .end .big { font-size: clamp(28px, 5vw, 44px); font-weight: 300; letter-spacing: -0.5px; margin-bottom: 24px; }
+  .end .big a { border-bottom: 1px solid var(--line2); }
+  .end .big a:hover { color: var(--mut); border-bottom-color: var(--mut); }
+  .end .fine { color: var(--faint); font-size: 12px; line-height: 1.9; }
+  .end .fine b { color: var(--mut); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="max bar-inner">
+    <div class="id">bayan.khalighi</div>
+    <div class="links">
+      <a href="#exp">experience</a>
+      <a href="#lab">the-lab</a>
+      <a href="#projects">projects</a>
+      <a href="https://github.com/bayank" target="_blank" rel="noopener">github</a>
+      <span class="opt"><a href="mailto:bayank@gmail.com">email</a></span>
+    </div>
+  </div>
+</div>
+
+<div class="max manifest">
+  <div class="rev">manifest · rev 2026.12 · status: open-to-work</div>
+  <h1>Teaching AI agents<br>to test <em>real</em> hardware.</h1>
+
+  <div class="abstract">
+    <div class="lbl">Abstract</div>
+    <p><b>Bayan Khalighi</b> — Site Reliability Engineer on the test-platform team at Flock Safety. A decade
+       of making connected devices reliable — automotive telematics at JLR and Harman, fitness hardware at
+       Peloton, public-safety devices at Flock — before moving up the stack to build the platforms that
+       scale that work.</p>
+    <p>Current thesis: the same care we give humans' access to hardware should extend to AI agents. I build
+       <b>MCP tools over internal APIs</b> so Codex CLI, Claude Code, and Copilot (Bedrock) can drive
+       end-to-end tests on physical devices from a natural-language request. Pioneering it org-wide.</p>
+    <div class="kv">
+      <div class="k">seeking</div><div class="v"><b>SRE · SDET · AI-enablement</b> roles</div>
+      <div class="k">location</div><div class="v">Newark, NJ · US citizen</div>
+      <div class="k">contact</div><div class="v"><a href="mailto:bayank@gmail.com">bayank@gmail.com</a> · <a href="https://github.com/bayank" target="_blank" rel="noopener">github/bayank</a> · <a href="https://www.linkedin.com/in/bayank" target="_blank" rel="noopener">linkedin/bayank</a></div>
+    </div>
+  </div>
+
+  <div class="status">
+    <div><div class="n">12 → 50</div><div class="d">HIL nodes, grown in one year</div></div>
+    <div><div class="n">3</div><div class="d">agents wired into the lab</div></div>
+    <div><div class="n">~30</div><div class="d">Android apps auto-instrumented</div></div>
+    <div><div class="n">10 yrs</div><div class="d">connected devices, ship-verified</div></div>
+  </div>
+</div>
+
+<div class="max sec" id="lab">
+  <div class="sec-head"><span class="sec-no">01</span><span class="sec-title">The agent-to-hardware chain</span></div>
+  <p class="flow">Natural-language request in, verified test result out. Each link is infrastructure I own or built:</p>
+  <div class="code">
+<span class="c"># natural language ──────────────────────────────</span><br>
+<span class="k">$</span> agent: <span class="v">"run the nightly power suite on the latest RC"</span><br>
+<span class="c"># the chain ─────────────────────────────────────</span><br>
+<span class="k">→</span> mcp.device-pool&nbsp;&nbsp;&nbsp;&nbsp;allocate QCS6490 node · power rig<br>
+<span class="k">→</span> mcp.flash&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;provision release-candidate build<br>
+<span class="k">→</span> mcp.fixtures&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;attach power monitor · cloud config<br>
+<span class="k">→</span> pytest&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;power suite → results + artifacts<br>
+<span class="k">→</span> grafana&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;time-series dashboards (TigerData)<br>
+<span class="k">→</span> slack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#test-ex notified<br>
+<span class="c"># done ──────────────────────────────────────────</span><br>
+<span class="ok">✓ test-ready device. SDETs write test logic; the platform handles everything else.</span>
+  </div>
+  <p class="flow">The same self-service spine powers Jenkins + GitHub Actions pipelines: allocate a device
+     from the pool, flash the right build, provision fixtures, deliver it test-ready. Refactored the
+     power-testing pipeline into a shared, reusable one with Slack alerting and Grafana + TigerData
+     dashboards. Lab connectivity hardened with redundant Docker-based Tailscale VPN and HA failover;
+     engineers self-host nodes over secure VPN/SSH tunnels to expand the lab dynamically.</p>
+</div>
+
+<div class="max sec" id="exp">
+  <div class="sec-head"><span class="sec-no">02</span><span class="sec-title">Experience</span></div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Flock Safety <span>· Atlanta, GA</span></h3><span class="entry-when">05/2026 — PRESENT</span></div>
+    <div class="role">site reliability engineer — test platform</div>
+    <ul>
+      <li>Platform engineer on TestEx, the testing-focused DevEx/DevOps team, scaling HIL automation org-wide</li>
+      <li><b>Custom MCP tools over internal APIs</b>: e2e tests on real hardware from natural-language requests, across HW/SW permutations and cloud configs — piloting org-wide</li>
+      <li>Agentic development workflows: Codex CLI, Claude Code, Copilot (Bedrock) for system design, pipeline code, test generation, failure debugging, PR review</li>
+      <li>Scaled the automation lab <b>12 → 50 nodes</b>, targeting 100; secure VPN/SSH self-hosted node expansion</li>
+      <li>Automated on-device Android instrumented tests for ~30 system apps with Gradle, wired into PR workflows</li>
+      <li>Redundant Docker-based Tailscale VPN + Snowflake local proxy with failover via Tailscale Services HA</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Flock Safety <span>· Atlanta, GA</span></h3><span class="entry-when">02/2024 — 05/2026</span></div>
+    <div class="role">software development engineer in test — device software</div>
+    <ul>
+      <li>Stood up a power/performance automation framework integrated with the release pipeline in Jenkins CI</li>
+      <li>Automated OOBE + OTA validation across factory-SW × HW permutations — <b>significant truck-roll cost savings</b></li>
+      <li>E2E quality strategy owner for <b>Falcon ALPR</b> and <b>Raven audio detection</b> products</li>
+      <li>Pytest suites on Jenkins + GHA; Kotlin/Python/C contributions to app, firmware, OS repos</li>
+      <li>ML/CV pipeline validation for imaging, video, audio on Qualcomm, STM32, ESP32, nRF — power-optimized for field deployments</li>
+      <li>Industry-best nighttime image quality: sensor characterization, bracketing, compression, IR sync</li>
+      <li>Data-science analysis of dev/prod device data informing stakeholder decisions</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Peloton Interactive <span>· New York, NY</span></h3><span class="entry-when">10/2020 — 07/2023</span></div>
+    <div class="role">sdet digital apps · systems qa strength · systems qa cardio</div>
+    <ul>
+      <li>Released <b>Peloton's first WearOS app</b> with Google — featured at Google I/O 2023</li>
+      <li>Feature lead for test coverage across a distributed global team (Android/iOS)</li>
+      <li>Espresso (Kotlin), Postman, Selenium, Pytest; GHA CI/CD to Play Store; Bugsnag + New Relic in prod</li>
+      <li>ARM Cortex-M4 firmware: USB, Wi-Fi, BT, SPI, I2C, UART, GPIO, CAN; 2nd-source MCU evaluation; OTA robustness</li>
+      <li>RTOS state machines, power management, bootloaders; prototype bring-up on vendor EV boards</li>
+      <li>JTAG/SWD, J-Link, ST-Link, oscilloscope, DMM, logic analyzer</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Jaguar Land Rover <span>· Mahwah, NJ</span></h3><span class="entry-when">09/2018 — 10/2020</span></div>
+    <div class="role">software validation senior engineer — telematics</div>
+    <ul>
+      <li>SME on the embedded Telematics Control Unit: 4G LTE modem + VoLTE performance, automotive context</li>
+      <li>Delivered the all-new <b>PIVI infotainment + TCU with the Land Rover Defender US launch</b></li>
+      <li>Advised UK stakeholders via in-market feedback and test reports — influencing go/no-go decisions</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Harman International <span>· Fairfield, NJ</span></h3><span class="entry-when">05/2014 — 09/2018</span></div>
+    <div class="role">sw engineer — automotive infotainment &amp; telematics</div>
+    <ul>
+      <li>Key contributor to device certification on Verizon, AT&amp;T, and SK Telecom networks</li>
+      <li>Managed a nationwide team through the <b>Daimler HERMES telematics launch — ~2M global end users</b></li>
+      <li>Validation on benches and prototype vehicles under ISO 16949</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-head"><h3>Earlier</h3><span class="entry-when">2008 — 2014</span></div>
+    <div class="role">field engineering · hardware startups · IT</div>
+    <ul>
+      <li>Mistras: high-voltage transformer diagnostics — acoustic emission, DGA, vibration, infrared (NDT)</li>
+      <li>Banner Bikes: hybrid-electric vehicle design; <b>"Best Clean Tech"</b> business plan, Fox School of Business 2012</li>
+      <li>Temple University technology support; sole proprietor, computer repair &amp; IT consulting</li>
+    </ul>
+  </div>
+</div>
+
+<div class="max sec" id="projects">
+  <div class="sec-head"><span class="sec-no">03</span><span class="sec-title">Public work</span></div>
+  <div class="code">
+  <table>
+      <thead><tr><th>repo</th><th>stack</th><th>what it is</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/bayank/rpa_pricechecker" target="_blank" rel="noopener">rpa_pricechecker</a></td><td class="m">robot framework</td><td class="d">Cloud RPA web-scraper automation on Robot Framework.</td></tr>
+        <tr><td><a href="https://github.com/bayank/baynance" target="_blank" rel="noopener">baynance</a></td><td class="m">python</td><td class="d">Public data on disclosed financial transactions by members of Congress.</td></tr>
+        <tr><td><a href="https://github.com/bayank/AOC-2024" target="_blank" rel="noopener">advent-of-code</a></td><td class="m">python · kotlin</td><td class="d">Three years running: 2022 in Kotlin, 2023–24 in Python.</td></tr>
+        <tr><td><a href="https://github.com/bayank/Indigo" target="_blank" rel="noopener">indigo et al.</a></td><td class="m">kotlin</td><td class="d">Card game, text-adventure engine, smart coffee machine.</td></tr>
+        <tr><td><a href="https://github.com/bayank/cs50" target="_blank" rel="noopener">cs50</a></td><td class="m">c</td><td class="d">Harvard CS50x problem sets — fundamentals, kept public.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="max sec">
+  <div class="sec-head"><span class="sec-no">04</span><span class="sec-title">Stack</span></div>
+  <dl class="defs">
+    <dt>ai &amp; agents</dt><dd><b>Codex CLI · Claude Code · Copilot (Bedrock)</b> · MCP tool development · Hermes, OpenCode · Ollama · LangChain</dd>
+    <dt>languages</dt><dd><b>Python · Kotlin</b> · C · SQL · Git · Matlab · LabVIEW</dd>
+    <dt>test</dt><dd><b>Pytest</b> · Robot Framework · Selenium · Espresso · Postman · ISTQB CTFL</dd>
+    <dt>platform</dt><dd><b>Jenkins · GitHub Actions</b> · Docker · systemd · Tailscale · Grafana · Slack</dd>
+    <dt>embedded</dt><dd>Qualcomm QCS6490 · Syntiant NDP · ESP32 · STM32 · nRF52 · RTOS · BLE · GNU ARM</dd>
+    <dt>mobile</dt><dd>Android · ADB · fastboot · Android Studio</dd>
+    <dt>telematics</dt><dd>4G LTE · VoLTE · SMS · GPS · CAN + LIN</dd>
+  </dl>
+</div>
+
+<div class="max sec">
+  <div class="sec-head"><span class="sec-no">05</span><span class="sec-title">Credentials</span></div>
+  <dl class="defs">
+    <dt>education</dt><dd>MBA — DeSales University (finance · entrepreneurship · crypto)<br>B.S. Electrical Engineering — Temple University (wind &amp; solar · hybrid vehicles)</dd>
+    <dt>certs</dt><dd>ISTQB CTFL (ASTQB) · Robot Framework I+II (Robocorp) · Python OOP, Kotlin (Hyperskill) · CS50x (Harvard) · Meta Back-End (in progress)</dd>
+    <dt>languages</dt><dd>English fluent · Spanish, Farsi conversational</dd>
+  </dl>
+</div>
+
+<div class="max end">
+  <div class="big"><a href="mailto:bayank@gmail.com">bayank@gmail.com</a></div>
+  <div class="fine">
+    <b>bayankhalighi.com</b> · rev 2026.12 · open to SRE / SDET / AI-enablement<br>
+    hands-on with cars, motorcycles, and general construction<br>
+    us citizen · newark, nj
+  </div>
+</div>
+
+</body>
+</html>

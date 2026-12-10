@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio variants — pick one</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #101014; color: #eee; font-family: system-ui, sans-serif; overflow: hidden; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #16161c; border-bottom: 1px solid #2a2a33; flex-wrap: wrap; }
+  .lbl { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-right: 4px; }
+  button { background: #1f1f28; color: #ccc; border: 1px solid #33333e; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  button.on { background: #00d992; color: #05241a; border-color: #00d992; font-weight: 600; }
+  .hint { font-size: 11px; color: #777; margin-left: auto; }
+  iframe { width: 100%; height: calc(100% - 47px); border: none; background: #fff; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <span class="lbl">Variant</span>
+    <button class="on" onclick="go(0, this)">1 · Signal (dark engineering)</button>
+    <button onclick="go(1, this)">2 · Paper (light editorial)</button>
+    <button onclick="go(2, this)">3 · Manifest (monospace brutalist)</button>
+    <span class="hint">full page scrolls inside the frame</span>
+  </div>
+  <iframe id="f" src="v1-signal.html"></iframe>
+  <script>
+    const pages = ['v1-signal.html', 'v2-paper.html', 'v3-manifest.html'];
+    function go(i, btn) {
+      document.getElementById('f').src = pages[i];
+      document.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    }
+  </script>
+</body>
+</html>

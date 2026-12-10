@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayan Khalighi — Reliability, Test, and AI on Real Hardware</title>
+<meta name="description" content="Bayan Khalighi — Site Reliability Engineer and SDET with a decade across automotive, fitness, and public-safety hardware. Now connecting AI agents to physical test infrastructure.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f6f5f4'/><text x='16' y='22' font-family='Georgia' font-size='15' fill='%2331302e' text-anchor='middle'>BK</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff;
+    --warm: #f6f5f4;
+    --ink: rgba(0,0,0,0.95);
+    --gray5: #615d59;
+    --gray3: #a39e98;
+    --blue: #0075de;
+    --focus-blue: #097fe8;
+    --whisper: 1px solid rgba(0,0,0,0.1);
+    --card-shadow: rgba(0,0,0,0.04) 0px 4px 18px, rgba(0,0,0,0.027) 0px 2.025px 7.84688px, rgba(0,0,0,0.02) 0px 0.8px 2.925px, rgba(0,0,0,0.01) 0px 0.175px 1.04062px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: "lnum", "locl";
+    font-size: 16px; line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--blue); }
+
+  .sheet { max-width: 1160px; margin: 0 auto; padding: 48px 32px 96px; }
+
+  /* top bar */
+  .topbar { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0 28px; }
+  .topbar .name { font-size: 15px; font-weight: 700; letter-spacing: -0.1px; }
+  .topbar .name span { color: var(--gray3); font-weight: 400; }
+  .topbar .links { display: flex; gap: 20px; font-size: 14px; font-weight: 500; color: var(--gray5); }
+  .topbar .links a:hover { color: var(--blue); }
+
+  /* hero */
+  .hero { padding: 56px 0 72px; border-bottom: var(--whisper); }
+  .kicker { font-size: 13px; font-weight: 600; color: var(--blue); letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 18px; }
+  h1 {
+    font-size: clamp(36px, 5.4vw, 62px);
+    font-weight: 700; line-height: 1.02; letter-spacing: -1.9px;
+    max-width: 820px; text-wrap: balance; margin-bottom: 24px;
+  }
+  .lede { font-size: 19px; font-weight: 500; color: var(--gray5); line-height: 1.5; max-width: 660px; margin-bottom: 30px; }
+  .lede b { color: var(--ink); font-weight: 600; }
+  .pill-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: #f2f9ff; color: var(--focus-blue); border-radius: 9999px;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.125px;
+  }
+
+  /* document grid: meta sidebar + narrative main */
+  .doc { display: grid; grid-template-columns: 300px 1fr; gap: 64px; padding-top: 64px; }
+  @media (max-width: 900px) { .doc { grid-template-columns: 1fr; gap: 48px; } }
+
+  .meta { position: relative; }
+  .meta-inner { position: sticky; top: 32px; }
+  @media (max-width: 900px) { .meta-inner { position: static; } }
+  .meta h2 {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.1px; color: var(--gray3); margin: 32px 0 12px;
+  }
+  .meta h2:first-child { margin-top: 0; }
+  .meta ul { list-style: none; }
+  .meta li { font-size: 14px; color: var(--gray5); margin-bottom: 8px; line-height: 1.45; }
+  .meta li b { color: var(--ink); font-weight: 500; }
+  .meta a { border-bottom: 1px solid rgba(0,0,0,0.15); }
+  .meta a:hover { color: var(--blue); border-bottom-color: var(--blue); }
+  .meta .contact-line { font-size: 14px; margin-bottom: 6px; }
+
+  .main h2 {
+    font-size: 30px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1;
+    margin: 48px 0 6px;
+  }
+  .main h2:first-child { margin-top: 0; }
+  .main .sub { color: var(--gray5); font-size: 15px; margin-bottom: 28px; max-width: 620px; }
+
+  /* role cards */
+  .role {
+    background: var(--paper); border: var(--whisper); border-radius: 12px;
+    box-shadow: var(--card-shadow); padding: 24px 28px; margin-bottom: 16px;
+  }
+  .role-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 2px; }
+  .role-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .role-head h3 span { color: var(--gray5); font-weight: 400; }
+  .when { font-size: 12.5px; font-weight: 500; color: var(--gray3); padding-top: 3px; }
+  .role .title { color: var(--blue); font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+  .role p { color: var(--gray5); font-size: 15px; margin-bottom: 10px; }
+  .role p:last-child { margin-bottom: 0; }
+  .role p b { color: var(--ink); font-weight: 600; }
+
+  .divider { border-top: var(--whisper); margin: 56px 0; }
+
+  /* warm section for projects */
+  .warm-band { background: var(--warm); border-radius: 16px; padding: 40px; margin-top: 56px; }
+  .warm-band h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 6px; }
+  .warm-band .sub { margin-bottom: 28px; }
+  .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .proj {
+    background: var(--paper); border: var(--whisper); border-radius: 12px;
+    padding: 18px 20px; box-shadow: var(--card-shadow);
+    transition: transform 0.15s ease;
+  }
+  .proj:hover { transform: translateY(-2px); color: inherit; }
+  .proj .p-name { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+  .proj .p-name span { color: var(--gray3); font-weight: 400; }
+  .proj p { font-size: 13.5px; color: var(--gray5); line-height: 1.45; }
+
+  /* footer */
+  .foot { border-top: var(--whisper); margin-top: 72px; padding-top: 36px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .foot .cta { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 10px; }
+  .foot .links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
+  .foot .links a { color: var(--blue); }
+  .foot .links a:hover { text-decoration: underline; }
+  .foot .fine { color: var(--gray3); font-size: 13px; text-align: right; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="topbar">
+    <div class="name">Bayan Khalighi <span>· bayankhalighi.com</span></div>
+    <div class="links">
+      <a href="https://github.com/bayank" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/bayank" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:bayank@gmail.com">Email</a>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="kicker">SRE · SDET · AI Enablement</div>
+    <h1>Making real hardware reliable in the real world — and now teaching AI agents to test it.</h1>
+    <p class="lede">
+      I'm Bayan Khalighi. For a decade I've validated connected devices — automotive telematics,
+      fitness hardware, public-safety cameras — and built the automation platforms that scale that work.
+      <b>Today I connect coding agents to physical test labs at Flock Safety</b>, so a natural-language
+      request ends with a real device running a real test.
+    </p>
+    <div class="pill-row">
+      <span class="pill">MCP tools over internal APIs</span>
+      <span class="pill">HIL lab: 12 → 50 nodes</span>
+      <span class="pill">Jenkins · GitHub Actions</span>
+      <span class="pill">Pytest · Robot Framework</span>
+      <span class="pill">Embedded Android · RTOS</span>
+    </div>
+  </div>
+
+  <div class="doc">
+    <aside class="meta">
+      <div class="meta-inner">
+        <h2>Contact</h2>
+        <div class="contact-line"><b>Newark, NJ</b> · US citizen</div>
+        <div class="contact-line"><a href="mailto:bayank@gmail.com">bayank@gmail.com</a></div>
+        <div class="contact-line"><a href="https://github.com/bayank" target="_blank" rel="noopener">github.com/bayank</a></div>
+        <div class="contact-line"><a href="https://www.linkedin.com/in/bayank" target="_blank" rel="noopener">linkedin.com/in/bayank</a></div>
+
+        <h2>Education</h2>
+        <ul>
+          <li><b>MBA</b> — DeSales University<br><span style="color:var(--gray3)">Finance · entrepreneurship · crypto</span></li>
+          <li><b>B.S. Electrical Engineering</b> — Temple University<br><span style="color:var(--gray3)">Wind &amp; solar · hybrid vehicle design</span></li>
+        </ul>
+
+        <h2>Certifications</h2>
+        <ul>
+          <li>ISTQB CTFL — ASTQB</li>
+          <li>Robot Framework I + II — Robocorp</li>
+          <li>Python OOP · Kotlin — Hyperskill</li>
+          <li>CS50x — Harvard</li>
+          <li>Meta Back-End (in progress)</li>
+        </ul>
+
+        <h2>Languages</h2>
+        <ul>
+          <li>English — fluent</li>
+          <li>Spanish, Farsi — conversational</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main">
+      <h2>What I do now</h2>
+      <p class="sub">Flock Safety · Site Reliability Engineer, Test Platform — the DevEx team behind the hardware test lab.</p>
+
+      <div class="role">
+        <div class="title">The headline: agents that can touch hardware</div>
+        <p>I build <b>custom MCP tools over internal APIs</b> so coding agents — Codex CLI, Claude Code, Copilot on
+           AWS Bedrock — can run end-to-end tests on real devices from natural-language requests, across
+           hardware/software permutations and cloud configurations. We're piloting agentic development
+           workflows org-wide: system design, pipeline code, test generation, failure debugging, PR review.</p>
+        <p>Under it sits self-service infrastructure: Jenkins and GitHub Actions pipelines that allocate a
+           device from the pool, flash the right build, provision power-monitoring and cloud fixtures, and
+           hand back a test-ready device — so SDETs write test logic and nothing else. The lab has grown
+           <b>from 12 to 50 nodes</b> (100 targeted), with engineers self-hosting nodes over secure VPN/SSH tunnels.</p>
+        <p>Recent work: a shared, reusable power-testing pipeline with Slack alerting and Grafana + TigerData
+           dashboards; automated on-device Android instrumented tests for ~30 system apps; hardened
+           lab-to-cloud connectivity with redundant Docker-based Tailscale and HA failover.</p>
+      </div>
+
+      <h2>Before that</h2>
+      <p class="sub">The same mission at every stop: ship hardware that works.</p>
+
+      <div class="role">
+        <div class="role-head">
+          <h3>Flock Safety <span>· Atlanta, GA</span></h3>
+          <span class="when">02/2024 — 05/2026</span>
+        </div>
+        <div class="title">Software Development Engineer in Test — Device Software</div>
+        <p>Owned E2E quality strategy for <b>Falcon automated license-plate readers</b> and <b>Raven audio
+           detection</b>. Stood up a power/performance automation framework wired into the release pipeline,
+           so every build's energy cost was visible as teams iterated.</p>
+        <p>Automated out-of-box and OTA update validation across factory-software × hardware permutations —
+           <b>cutting truck-roll costs</b> for field failures. Validated ML/CV pipelines for imaging, video, and
+           audio on Qualcomm, STM32, ESP32, and nRF silicon, with a power-optimization lens tuned to real
+           deployments. Contributed Kotlin, Python, and C to app, firmware, and OS repos.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head">
+          <h3>Peloton Interactive <span>· New York, NY</span></h3>
+          <span class="when">10/2020 — 07/2023</span>
+        </div>
+        <div class="title">SDET, Digital Apps · Systems QA, Strength &amp; Cardio</div>
+        <p>Released <b>Peloton's first WearOS app</b> working directly with Google — featured at Google I/O 2023.
+           Feature lead for test coverage across a distributed global team on Peloton's Android/iOS apps;
+           Espresso in Kotlin, API tests with Postman, Selenium, and Pytest; GHA CI/CD shipping to the Play
+           Store; production health via Bugsnag and New Relic.</p>
+        <p>On the hardware side: ARM Cortex-M4 firmware with USB, Wi-Fi, Bluetooth, SPI/I2C/UART/CAN bus
+           work, second-source MCU evaluation during the chip shortage, OTA robustness, RTOS state machines
+           and bootloaders, and prototype bring-up with JTAG/SWD, scopes, and logic analyzers.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head">
+          <h3>Jaguar Land Rover <span>· Mahwah, NJ</span></h3>
+          <span class="when">09/2018 — 10/2020</span>
+        </div>
+        <div class="title">Software Validation Senior Engineer — Telematics</div>
+        <p>Subject-matter expert on the embedded Telematics Control Unit — 4G LTE modem and VoLTE
+           performance in an automotive context. Delivered the all-new <b>PIVI infotainment system with the
+           Land Rover Defender's US launch</b>, coordinating suppliers across the connected-car stack and
+           advising UK stakeholders with in-market evidence that fed go/no-go decisions.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head">
+          <h3>Harman International <span>· Fairfield, NJ</span></h3>
+          <span class="when">05/2014 — 09/2018</span>
+        </div>
+        <div class="title">SW Engineer — Automotive Infotainment &amp; Telematics</div>
+        <p>Validation for infotainment and telematics on benches and in prototype vehicles under ISO 16949.
+           Key contributor to device certifications on Verizon, AT&amp;T, and SK Telecom networks. Managed a
+           nationwide team through the <b>Daimler HERMES telematics launch — roughly 2 million global end
+           users</b>.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head">
+          <h3>Earlier chapters</h3>
+          <span class="when">2008 — 2014</span>
+        </div>
+        <p>Field Test Engineer at Mistras — high-voltage transformer diagnostics (acoustic emission, DGA,
+           vibration, infrared). Team leader at Banner Bikes — designed a hybrid-electric vehicle; the
+           business plan won <b>"Best Clean Tech" at Temple's Fox School of Business, 2012</b>. Technology
+           Support Specialist at Temple; ran a one-person computer repair and IT-consulting business.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="warm-band">
+        <h2>On my own time</h2>
+        <p class="sub">Public GitHub — github.com/bayank</p>
+        <div class="projects">
+          <a class="proj" href="https://github.com/bayank/rpa_pricechecker" target="_blank" rel="noopener">
+            <div class="p-name">rpa_pricechecker <span>· Robot Framework</span></div>
+            <p>Cloud RPA web-scraper automation built on Robot Framework.</p>
+          </a>
+          <a class="proj" href="https://github.com/bayank/baynance" target="_blank" rel="noopener">
+            <div class="p-name">baynance <span>· Python</span></div>
+            <p>Public data on disclosed financial transactions by members of Congress.</p>
+          </a>
+          <a class="proj" href="https://github.com/bayank/AOC-2024" target="_blank" rel="noopener">
+            <div class="p-name">advent-of-code <span>· Python · Kotlin</span></div>
+            <p>Three years running — 2022 in Kotlin, since then in Python.</p>
+          </a>
+          <a class="proj" href="https://github.com/bayank/Indigo" target="_blank" rel="noopener">
+            <div class="p-name">kotlin playground <span>· Kotlin</span></div>
+            <p>Indigo card game, a text-adventure engine, a smart coffee machine.</p>
+          </a>
+          <a class="proj" href="https://github.com/bayank/cs50" target="_blank" rel="noopener">
+            <div class="p-name">cs50 <span>· C</span></div>
+            <p>Harvard CS50x problem sets — fundamentals, kept public.</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="foot">
+        <div>
+          <div class="cta">Open to SRE, SDET, and AI-enablement roles.</div>
+          <div class="links">
+            <a href="mailto:bayank@gmail.com">bayank@gmail.com</a>
+            <a href="https://github.com/bayank" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/bayank" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+        <div class="fine">
+          Hands-on with cars, motorcycles, and construction.<br>
+          Fluent English · conversational Spanish &amp; Farsi.<br>
+          bayankhalighi.com
+        </div>
+      </div>
+    </main>
+  </div>
+
+</div>
+</body>
+</html>
