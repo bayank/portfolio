@@ -222,13 +222,13 @@
     </div>
     <div class="term">
       <div class="term-title"><span></span><span></span><span></span></div>
-      <div><span class="prompt">$</span> <span class="cmd">agent: "run the nightly power suite on the latest RC"</span></div>
-      <div class="out">→ mcp.device-pool&nbsp;&nbsp;allocate node · QCS6490 · power rig</div>
+      <div><span class="prompt">$</span> <span class="cmd">agent: "What were the power measurements like from last night's RC?"</span></div>
+      <div class="out">→ mcp.device-pool&nbsp;&nbsp;allocate node · ARM64 · power rig</div>
       <div class="out">→ mcp.flash&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;provision build</div>
       <div class="out">→ mcp.fixtures&nbsp;&nbsp;&nbsp;attach power monitor · cloud</div>
       <div class="out">→ pytest&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;power suite · results</div>
       <div class="out">→ grafana&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dashboards updated</div>
-      <div class="out">→ slack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#test-ex · results posted</div>
+      <div class="out">→ slack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#test-reports · results posted</div>
       <div class="ok">✓ test-ready device — SDETs write tests, the platform does the rest</div>
       <div class="comment"># custom MCP tools over internal APIs, piloting org-wide</div>
     </div>
@@ -432,7 +432,7 @@
     <div>
       <h3>Embedded &amp; Mobile</h3>
       <ul>
-        <li>Qualcomm QCS6490 · Syntiant NDP · ESP32 · STM32 · nRF52</li>
+        <li>Qualcomm ARM64 SoC · Syntiant NDP · ESP32 · STM32 · nRF52</li>
         <li>RTOS · BLE · Wi-Fi · GNU ARM toolchain</li>
         <li>Android · ADB · fastboot · Android Studio</li>
       </ul>
