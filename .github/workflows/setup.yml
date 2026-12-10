@@ -32,7 +32,8 @@ jobs:
       - name: 1. Bucket website config + public read policy
         run: |
           set -euo pipefail
-          REGION=$(aws s3api get-bucket-location --bucket "$DOMAIN" --output text | sed 's/^$/us-east-1/')
+          REGION=$(aws s3api get-bucket-location --bucket "$DOMAIN" --output text)
+          if [ -z "$REGION" ] || [ "$REGION" = "None" ]; then REGION=us-east-1; fi
           echo "Bucket region: $REGION"
           aws s3api put-bucket-website --bucket "$DOMAIN" \
             --website-configuration '{"IndexDocument":{"Suffix":"index.html"},"ErrorDocument":{"Key":"404.html"}}'
@@ -73,9 +74,28 @@ jobs:
           ZONE_ID=$(aws route53 list-hosted-zones --output text \
             --query "HostedZones[?Name=='${DOMAIN}.'].Id | [0]" | sed 's|.*/hostedzone/||')
           test -n "$ZONE_ID" && echo "Zone: $ZONE_ID"
-          aws acm describe-certificate --certificate-arn "$CERT_ARN" \
-            --query 'Certificate.DomainValidationOptions[].{name:ResourceRecord.Name,value:ResourceRecord.Value}' \
-            --output json > validations.json
+
+          # ACM publishes validation records asynchronously after a fresh
+          # request; poll until every option has a non-null name and value.
+          MISSING=1
+          for i in $(seq 1 30); do
+            aws acm describe-certificate --certificate-arn "$CERT_ARN" \
+              --query 'Certificate.DomainValidationOptions[].{name:ResourceRecord.Name,value:ResourceRecord.Value}' \
+              --output json > validations.json
+            MISSING=$(python3 -c '
+              import json
+              vals = json.load(open("validations.json"))
+              print(sum(1 for v in vals if not v.get("name") or not v.get("value")))
+            ')
+            if [ "$MISSING" = "0" ]; then
+              echo "Validation records published (attempt $i)."
+              break
+            fi
+            echo "attempt $i: ACM validation records not published yet; waiting 10s"
+            sleep 10
+          done
+          test "$MISSING" = "0" || { echo "Validation records still missing after 5 minutes"; exit 1; }
+
           cat > batch.json <<EOF
           {
             "Changes": $(python3 - <<'PY'
